@@ -234,7 +234,7 @@
   };
 
   var CREDS = {
-    en: ['Representative Director, Midas Group', 'CEO, Panacell Biotech', 'President, Korean Society of Stem Cell Clinical Medicine (KSCCS)', 'Former Director, Beauty Line Plastic Surgery',
+    en: ['Representative Director, Midas Group', 'CEO, Panacell Biotech', 'President, Korean Society for Clinical Stem Cell Medicine (KSCCS)', 'Former Director, Beauty Line Plastic Surgery',
          'Visiting Professor, The Catholic University of Korea College of Medicine · Medical Specialist',
          'Academic Director, Korean aesthetic surgery society (대한미용외과학회)',
          'IBCS-certified in Cosmetic Surgery (Europe)',
