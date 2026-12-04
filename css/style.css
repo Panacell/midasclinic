@@ -785,3 +785,7 @@ img{height:auto}
 .drawer-empty{padding:22px 0;color:var(--mute);font-family:var(--sans);font-size:15px}
 .drawer-foot{padding-top:24px}
 @media (min-width:1101px){.director .split-body:has(.cv-groups){max-width:none;padding-right:clamp(30px,4vw,60px)}}
+
+/* 사이드메뉴가 열렸을 때 로고 영역을 불투명하게 → 스크롤해도 메뉴 내용이 로고 밑으로 겹쳐 보이지 않음 */
+.header.menu-open{background:var(--frost);box-shadow:0 1px 0 var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+.header.menu-open .header-in{height:88px}
