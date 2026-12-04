@@ -577,15 +577,17 @@ def about():
                     for i, (h, p) in enumerate(values, 1))
     cv = [
         (T("Career", "경력", "经历"), [
+            T("Representative Director, Midas Group", "미다스 그룹 대표원장", "美达斯集团 代表院长"),
             T("CEO, Panacell Biotech", "파나셀바이오텍 대표이사", "Panacell Biotech 代表理事"),
-            T("Visiting Professor, Catholic University of Korea College of Medicine", "가톨릭의대 외래교수", "天主教大学医学院 客座教授"),
+            T("Visiting Professor, Catholic University of Korea College of Medicine", "가톨릭의과대학 외래교수", "天主教大学医学院 客座教授"),
+            T("Former Director, Beauty Line Plastic Surgery (선이고은)", "전 선이고은 성형외과 원장", "前 Beauty Line整形外科（선이고은）院长"),
             T("Medical Specialist", "전문의", "专科医生"),
             T("IBCS-certified in Cosmetic Surgery (Europe)", "유럽 IBCS 미용외과 전문의", "欧洲IBCS美容外科专科医生"),
             T("Breast surgery &amp; reconstruction training — N. Michigan &amp; Indiana State Univ., U.S.", "미국 노스미시간·인디애나 주립대학 유방성형·재건 연수", "美国北密歇根、印第安纳州立大学 乳房整形与重建进修"),
             T("Breast &amp; nipple reconstruction training — Yokohama, Japan", "일본 요코하마 유방·유두 재건 연수", "日本横滨 乳房与乳头重建进修"),
             T("Aesthetic surgery training — Australia, Philippines, Germany, Bulgaria", "호주·필리핀·독일·불가리아 미용성형 연수", "澳大利亚、菲律宾、德国、保加利亚 美容整形进修")]),
         (T("Societies", "학회", "学会"), [
-            T("President, Cell Society", "세포학회 회장", "细胞学会 会长"),
+            T("President, Korean Society of Stem Cell Clinical Medicine (KSCCS)", "한국줄기세포임상의학회 (KSCCS) 회장", "韩国干细胞临床医学会 (KSCCS) 会长"),
             T("Academic Director, Korean Aesthetic Surgery Society", "대한미용외과학회 학술이사", "大韩美容外科学会 学术理事"),
             T("Member, American Cosmetic Surgery Society", "미국미용외과학회 정회원", "美国美容外科学会 正式会员"),
             T("Member, American Society of Lipo-Suction Surgery", "미국지방흡입학회 정회원", "美国吸脂学会 正式会员"),

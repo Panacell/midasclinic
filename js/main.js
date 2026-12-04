@@ -234,17 +234,17 @@
   };
 
   var CREDS = {
-    en: ['CEO, Panacell Biotech', 'President, Cell Society',
+    en: ['Representative Director, Midas Group', 'CEO, Panacell Biotech', 'President, Korean Society of Stem Cell Clinical Medicine (KSCCS)', 'Former Director, Beauty Line Plastic Surgery',
          'Visiting Professor, The Catholic University of Korea College of Medicine · Medical Specialist',
          'Academic Director, Korean aesthetic surgery society (대한미용외과학회)',
          'IBCS-certified in Cosmetic Surgery (Europe)',
          'Member, American Society of Lipo-Suction Surgery · American Society of Hair Restoration Surgery · American cosmetic surgery society',
          'Member, European aesthetic medicine society · Balkan aesthetic surgery society',
          'Breast surgery & reconstruction training in the U.S. and Japan; aesthetic surgery training in Australia, the Philippines, Germany and Bulgaria'],
-    ko: ['파나셀바이오텍 대표이사', '세포학회 회장', '가톨릭의대 외래교수, 전문의', '대한미용외과학회 학술이사', '유럽 IBCS 미용외과 전문의',
+    ko: ['미다스 그룹 대표원장', '파나셀바이오텍 대표이사', '한국줄기세포임상의학회 (KSCCS) 회장', '가톨릭의과대학 외래교수, 전문의', '전 선이고은 성형외과 원장', '대한미용외과학회 학술이사', '유럽 IBCS 미용외과 전문의',
          '미국미용외과학회 · 미국지방흡입학회 · 미국모발이식학회 정회원', '유럽미용의학학회 · 발칸미용외과학회 정회원',
          '미국 노스미시간·인디애나 주립대학, 일본 요코하마 유방성형·재건 연수 / 호주·필리핀·독일·불가리아 미용성형 연수'],
-    zh: ['Panacell Biotech 代表理事', '细胞学会 会长', '天主教大学医学院 客座教授、专科医生', '大韩美容外科学会 学术理事', '欧洲IBCS美容外科专科医生',
+    zh: ['美达斯集团 代表院长', 'Panacell Biotech 代表理事', '韩国干细胞临床医学会 (KSCCS) 会长', '前 Beauty Line整形外科（선이고은）院长', '天主教大学医学院 客座教授、专科医生', '大韩美容外科学会 学术理事', '欧洲IBCS美容外科专科医生',
          '美国美容外科学会 · 美国吸脂学会 · 美国植发学会 正式会员', '欧洲美容医学学会 · 巴尔干美容外科学会 正式会员',
          '于美国、日本进修乳房整形与重建；于澳大利亚、菲律宾、德国、保加利亚进修美容整形']
   };
