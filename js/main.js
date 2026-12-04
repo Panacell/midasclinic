@@ -50,7 +50,7 @@
 
       'contact.kicker': 'Consultation', 'contact.title': 'Premium Care,<br><em>Within Reach</em>',
       'contact.address': 'Address', 'contact.hours': 'Hours', 'contact.messenger': 'Messenger',
-      'contact.addressText': 'Sun Tower 3F, Inspire Entertainment Resort<br>127 Gonghang-munhwa-ro, Jung-gu, Incheon, Korea',
+      'contact.addressText': 'Sun Tower 3F, Inspire Entertainment Resort<br>127 Gonghang-munhwa-ro, Yeongjong-gu, Incheon, Korea',
 
       'form.title': 'Online Consultation', 'form.sub': 'We will contact you during clinic hours.',
       'form.name': 'Name', 'form.phone': 'Phone / Messenger ID', 'form.interest': 'Interest',
@@ -108,7 +108,7 @@
 
       'contact.kicker': '상담 및 예약', 'contact.title': '어디서든 만나는<br><em>프리미엄 의료 서비스</em>',
       'contact.address': '주소', 'contact.hours': '진료시간', 'contact.messenger': '메신저',
-      'contact.addressText': '인천광역시 중구 공항문화로 127<br>인스파이어 엔터테인먼트 리조트 선타워 3층',
+      'contact.addressText': '인천광역시 영종구 공항문화로 127<br>인스파이어 엔터테인먼트 리조트 선타워 3층',
 
       'form.title': '온라인 상담 신청', 'form.sub': '남겨주신 연락처로 진료시간 내 연락드립니다.',
       'form.name': '성함', 'form.phone': '연락처 / 메신저 ID', 'form.interest': '관심 분야',
@@ -166,7 +166,7 @@
 
       'contact.kicker': '预约咨询', 'contact.title': '品质医疗，<br><em>触手可及</em>',
       'contact.address': '地址', 'contact.hours': '诊疗时间', 'contact.messenger': '即时通讯',
-      'contact.addressText': '韩国仁川广域市中区机场文化路127<br>Inspire Entertainment Resort Sun Tower 3层',
+      'contact.addressText': '韩国仁川广域市永宗区机场文化路127<br>Inspire Entertainment Resort Sun Tower 3层',
 
       'form.title': '在线咨询', 'form.sub': '我们将在诊疗时间内与您联系。',
       'form.name': '姓名', 'form.phone': '电话 / 即时通讯ID', 'form.interest': '咨询项目',
@@ -234,16 +234,17 @@
   };
 
   var CREDS = {
-    en: ['Visiting Professor, The Catholic University of Korea College of Medicine · Medical Specialist',
+    en: ['Representative Director, Midas Group', 'CEO, Panacell Biotech', 'President, Korean Society for Clinical Stem Cell Medicine (KSCCS)', 'Former Director, Beauty Line Plastic Surgery',
+         'Visiting Professor, The Catholic University of Korea College of Medicine · Medical Specialist',
          'Academic Director, Korean aesthetic surgery society (대한미용외과학회)',
          'IBCS-certified in Cosmetic Surgery (Europe)',
          'Member, American Society of Lipo-Suction Surgery · American Society of Hair Restoration Surgery · American cosmetic surgery society',
          'Member, European aesthetic medicine society · Balkan aesthetic surgery society',
          'Breast surgery & reconstruction training in the U.S. and Japan; aesthetic surgery training in Australia, the Philippines, Germany and Bulgaria'],
-    ko: ['가톨릭의대 외래교수, 전문의', '대한미용외과학회 학술이사', '유럽 IBCS 미용외과 전문의',
+    ko: ['미다스 그룹 대표원장', '파나셀바이오텍 대표이사', '한국줄기세포임상의학회 (KSCCS) 회장', '가톨릭의과대학 외래교수, 전문의', '전 선이고은 성형외과 원장', '대한미용외과학회 학술이사', '유럽 IBCS 미용외과 전문의',
          '미국미용외과학회 · 미국지방흡입학회 · 미국모발이식학회 정회원', '유럽미용의학학회 · 발칸미용외과학회 정회원',
          '미국 노스미시간·인디애나 주립대학, 일본 요코하마 유방성형·재건 연수 / 호주·필리핀·독일·불가리아 미용성형 연수'],
-    zh: ['天主教大学医学院 客座教授、专科医生', '大韩美容外科学会 学术理事', '欧洲IBCS美容外科专科医生',
+    zh: ['美达斯集团 代表院长', 'Panacell Biotech 代表理事', '韩国干细胞临床医学会 (KSCCS) 会长', '前 Beauty Line整形外科（선이고은）院长', '天主教大学医学院 客座教授、专科医生', '大韩美容外科学会 学术理事', '欧洲IBCS美容外科专科医生',
          '美国美容外科学会 · 美国吸脂学会 · 美国植发学会 正式会员', '欧洲美容医学学会 · 巴尔干美容外科学会 正式会员',
          '于美国、日本进修乳房整形与重建；于澳大利亚、菲律宾、德国、保加利亚进修美容整形']
   };
@@ -339,7 +340,7 @@
     document.getElementById('langLabel').textContent = LANG_LABEL[lang];
     document.querySelectorAll('[data-lang]').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
     renderProcedures(); renderCreds(); renderInterestOptions(); renderHours();
-    try { localStorage.setItem('midas-lang', lang); } catch (e) {}
+    try { sessionStorage.setItem('midas-lang', lang); } catch (e) {}
   }
 
   /* ---------------------------------------------------------
@@ -377,6 +378,37 @@
     burger.setAttribute('aria-expanded', open);
   }
   burger.addEventListener('click', function () { setDrawer(!drawer.classList.contains('open')); });
+
+  /* drawer search: matches EN / KR / 中文 menu names and procedure names */
+  var dSearch = document.getElementById('drawerSearch');
+  if (dSearch) {
+    var dEmpty = drawer.querySelector('.drawer-empty');
+    var norm = function (x) { return (x || '').toLowerCase().replace(/\s+/g, ''); };
+    var hit = function (a, q) { return norm(a.textContent + ' ' + (a.getAttribute('data-s') || '')).indexOf(q) > -1; };
+    var filterDrawer = function () {
+      var q = norm(dSearch.value), any = false;
+      drawer.querySelectorAll('.drawer-list > a').forEach(function (a) {
+        var ok = !q || hit(a, q); a.hidden = !ok; any = any || ok;
+      });
+      drawer.querySelectorAll('.drawer-group').forEach(function (g) {
+        var head = g.firstElementChild, headOk = !q || hit(head, q), subOk = false;
+        g.querySelectorAll('.drawer-sub a').forEach(function (a) {
+          var ok = headOk || hit(a, q); a.hidden = !ok; subOk = subOk || ok;
+        });
+        g.hidden = !(headOk || subOk); any = any || headOk || subOk;
+      });
+      if (dEmpty) dEmpty.hidden = any;
+    };
+    dSearch.addEventListener('input', filterDrawer);
+    dSearch.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var q = norm(dSearch.value), links = drawer.querySelectorAll('.drawer-sub a, .drawer-list > a, .drawer-group > a'), find = Array.prototype.find;
+      var first = find.call(links, function (a) { return a.offsetParent !== null && (!q || hit(a, q)); }) ||
+                  find.call(links, function (a) { return a.offsetParent !== null; });
+      if (first) { e.preventDefault(); first.click(); }
+    });
+    burger.addEventListener('click', function () { if (!drawer.classList.contains('open')) { dSearch.value = ''; filterDrawer(); } });
+  }
   drawer.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setDrawer(false); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setDrawer(false); closeLightbox(); } });
   window.addEventListener('resize', function () { if (window.innerWidth > 1180 && drawer.classList.contains('open')) setDrawer(false); });
@@ -562,10 +594,12 @@
   });
 
   /* ---------------------------------------------------------
-     9. Init language: saved → browser → EN
+     9. Init language: every new visit opens in English.
+        A language picked from the menu is kept only while the
+        visitor moves between pages in the same tab (sessionStorage).
      --------------------------------------------------------- */
   var saved = null;
-  try { saved = localStorage.getItem('midas-lang'); } catch (e) {}
-  var nav = (navigator.language || 'en').toLowerCase();
-  setLang(saved || (nav.indexOf('ko') === 0 ? 'ko' : nav.indexOf('zh') === 0 ? 'zh' : 'en'));
+  try { localStorage.removeItem('midas-lang'); } catch (e) {}  // drop the old permanent setting
+  try { saved = sessionStorage.getItem('midas-lang'); } catch (e) {}
+  setLang(saved || 'en');
 })();
