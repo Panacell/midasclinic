@@ -13,6 +13,7 @@ swapped in by js/main.js when the visitor changes language.
 """
 import html
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -57,9 +58,61 @@ def nav_link(key, href, label, active=None):
     return tx("a", label, "active" if key == active else "", f' href="{href}"')
 
 
+# 모바일 사이드메뉴: 검색어(영·한·중 메뉴명 + 시술명)로 바로 찾을 수 있게 data-s 에 넣음
+EXTRA_SEARCH = {
+    "about": "원장 대표원장 최승호 병원 director doctor 院长",
+    "contact": "주소 위치 지도 전화 예약 상담 location map address phone 地址 电话 预约",
+    "global": "외국인 통역 공항 픽업 international interpreter airport 外国 翻译",
+    "experience": "리조트 호텔 resort hotel 度假村 酒店",
+    "media": "기사 영상 유튜브 언론 news video press 视频 新闻",
+    "results": "비포 애프터 전후 사진 사례 before after photo case 前后 案例",
+}
+
+
+def _s(*parts):
+    words = []
+    for p in parts:
+        words += list(p) if isinstance(p, tuple) else [p]
+    return esc(" ".join(re.sub(r"<[^>]+>", " ", w) for w in words).lower())
+
+
+def drawer_html():
+    out = []
+    for k, h, l in NAV:
+        if k == "procedures":
+            subs = []
+            for c in CATS:
+                kw = _s(c["name"], *[n for n, _ in c["items"]])
+                subs.append(tx("a", c["name"], "", f' href="{c["slug"]}.html" data-s="{kw}"'))
+            ba = T("Before &amp; After", "전후 사진", "术前术后")
+            subs.append(tx("a", ba, "", f' href="results.html" data-s="{_s(ba, EXTRA_SEARCH["results"])}"'))
+            out.append('<div class="drawer-group">'
+                       + tx("a", l, "", f' href="{h}" data-s="{_s(l, "시술 수술 진료 procedure surgery 手术")}"')
+                       + '<div class="drawer-sub">' + "".join(subs) + '</div></div>')
+        elif h.startswith("http"):
+            out.append(tx("a", l, "ext", f' href="{h}" target="_blank" rel="noopener" data-s="{_s(l, "파나셀 줄기세포 panacell stem cell 干细胞")}"'))
+        else:
+            out.append(tx("a", l, "", f' href="{h}" data-s="{_s(l, EXTRA_SEARCH.get(k, ""))}"'))
+    items = "\n    ".join(out)
+    return f'''<nav class="drawer" id="drawer" aria-label="Mobile">
+  <label class="drawer-search">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
+    <input type="search" id="drawerSearch" placeholder="Search (e.g. nose, lifting)" data-ph-ko="메뉴 검색 (예: 코, 눈, 리프팅)" data-ph-zh="搜索菜单（如：鼻、眼、提升）" aria-label="Search menu" autocomplete="off" enterkeyhint="go">
+  </label>
+  <div class="drawer-list">
+    {items}
+  </div>
+  {tx("p", T("No matching menu", "검색 결과가 없습니다", "没有匹配的菜单"), "drawer-empty", " hidden")}
+  <div class="drawer-foot">
+    <div class="drawer-lang"><button data-lang="en">EN</button><button data-lang="ko">KR</button><button data-lang="zh">中文</button></div>
+    <a class="drawer-tel" href="tel:+82322523210">+82 32 252 3210</a>
+    <a class="btn" href="contact.html#form">{tx("span", BOOK)}{ARROW}</a>
+  </div>
+</nav>'''
+
+
 def header(active):
     links = "\n      ".join(nav_link(k, h, l, active) for k, h, l in NAV)
-    drawer = "\n  ".join(nav_link(k, h, l) for k, h, l in NAV)
     return f'''<svg width="0" height="0" class="sr" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 6h18M13 1l5 5-5 5"/></symbol>
   <symbol id="i-chev" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 3l4 4 4-4"/></symbol>
@@ -86,14 +139,7 @@ def header(active):
   </div>
 </header>
 
-<nav class="drawer" id="drawer" aria-label="Mobile">
-  {drawer}
-  <div class="drawer-foot">
-    <div class="drawer-lang"><button data-lang="en">EN</button><button data-lang="ko">KR</button><button data-lang="zh">中文</button></div>
-    <a class="drawer-tel" href="tel:+82322523210">+82 32 252 3210</a>
-    <a class="btn" href="contact.html#form">{tx("span", BOOK)}{ARROW}</a>
-  </div>
-</nav>
+{drawer_html()}
 '''
 
 
@@ -530,23 +576,24 @@ def about():
     cards = "".join(f'<div class="card reveal"><div class="num">0{i}</div>{tx("h3", h)}{tx("p", p)}</div>'
                     for i, (h, p) in enumerate(values, 1))
     cv = [
-        (T("Position", "직책", "职务"), [
-            T("Visiting Professor, The Catholic University of Korea College of Medicine", "가톨릭의대 외래교수", "天主教大学医学院 客座教授"),
+        (T("Career", "경력", "经历"), [
+            T("CEO, Panacell Biotech", "파나셀바이오텍 대표이사", "Panacell Biotech 代表理事"),
+            T("Visiting Professor, Catholic University of Korea College of Medicine", "가톨릭의대 외래교수", "天主教大学医学院 客座教授"),
             T("Medical Specialist", "전문의", "专科医生"),
-            T("Academic Director, Korean aesthetic surgery society (대한미용외과학회)", "대한미용외과학회 학술이사", "大韩美容外科学会 学术理事")]),
-        (T("Certification", "자격", "资格"), [
-            T("IBCS-certified in Cosmetic Surgery (Europe)", "유럽 IBCS 미용외과 전문의", "欧洲IBCS美容外科专科医生")]),
-        (T("Membership", "학회", "学会"), [
-            T("American cosmetic surgery society", "미국미용외과학회 정회원", "美国美容外科学会 正式会员"),
-            T("American Society of Lipo-Suction Surgery", "미국지방흡입학회 정회원", "美国吸脂学会 正式会员"),
-            T("American Society of Hair Restoration Surgery", "미국모발이식학회 정회원", "美国植发学会 正式会员"),
-            T("European aesthetic medicine society · Balkan aesthetic surgery society", "유럽미용의학학회 · 발칸미용외과학회 정회원", "欧洲美容医学学会 · 巴尔干美容外科学会 正式会员")]),
-        (T("Training", "연수", "进修"), [
-            T("Breast surgery & reconstruction — Northern Michigan and Indiana state universities, U.S.", "미국 노스미시간·인디애나 주립대학 — 유방성형 및 재건", "美国北密歇根、印第安纳州立大学 — 乳房整形与重建"),
-            T("Breast & nipple reconstruction — Yokohama, Japan", "일본 요코하마 — 유방·유두 재건", "日本横滨 — 乳房与乳头重建"),
-            T("Aesthetic surgery — Australia, the Philippines, Germany, Bulgaria", "호주 · 필리핀 · 독일 · 불가리아 — 미용성형 연수", "澳大利亚、菲律宾、德国、保加利亚 — 美容整形进修")]),
+            T("IBCS-certified in Cosmetic Surgery (Europe)", "유럽 IBCS 미용외과 전문의", "欧洲IBCS美容外科专科医生"),
+            T("Breast surgery &amp; reconstruction training — N. Michigan &amp; Indiana State Univ., U.S.", "미국 노스미시간·인디애나 주립대학 유방성형·재건 연수", "美国北密歇根、印第安纳州立大学 乳房整形与重建进修"),
+            T("Breast &amp; nipple reconstruction training — Yokohama, Japan", "일본 요코하마 유방·유두 재건 연수", "日本横滨 乳房与乳头重建进修"),
+            T("Aesthetic surgery training — Australia, Philippines, Germany, Bulgaria", "호주·필리핀·독일·불가리아 미용성형 연수", "澳大利亚、菲律宾、德国、保加利亚 美容整形进修")]),
+        (T("Societies", "학회", "学会"), [
+            T("President, Cell Society", "세포학회 회장", "细胞学会 会长"),
+            T("Academic Director, Korean Aesthetic Surgery Society", "대한미용외과학회 학술이사", "大韩美容外科学会 学术理事"),
+            T("Member, American Cosmetic Surgery Society", "미국미용외과학회 정회원", "美国美容外科学会 正式会员"),
+            T("Member, American Society of Lipo-Suction Surgery", "미국지방흡입학회 정회원", "美国吸脂学会 正式会员"),
+            T("Member, American Society of Hair Restoration Surgery", "미국모발이식학회 정회원", "美国植发学会 正式会员"),
+            T("Member, European Aesthetic Medicine Society", "유럽미용의학학회 정회원", "欧洲美容医学学会 正式会员"),
+            T("Member, Balkan Aesthetic Surgery Society", "발칸미용외과학회 정회원", "巴尔干美容外科学会 正式会员")]),
     ]
-    cvh = "".join(f'<div>{tx("h4", h)}<ul>' + "".join(tx("li", i) for i in items) + "</ul></div>" for h, items in cv)
+    cvh = "".join(f'<div>{tx("h4", h)}<div class="cv-scroll"><ul>' + "".join(tx("li", i) for i in items) + "</ul></div></div>" for h, items in cv)
     body = f'''{page_hero(T("About", "병원소개", "关于我们"), T("About Midas", "미다스의원 소개", "关于美达斯"),
                 T("Natural refinement,<br><em>lasting confidence</em>", "자연스러운 변화,<br>오래가는 자신감", "自然蜕变，<br>持久自信"),
                 T("Personalized aesthetic care at INSPIRE Entertainment Resort, near Incheon Airport", "인천국제공항 인근 인스파이어 리조트의 맞춤 진료", "毗邻仁川机场的INSPIRE度假村，个性化诊疗"),
@@ -1087,7 +1134,16 @@ def results():
          "Before and after case gallery — nose, eye, lifting, breast, filler and hair transplant — Midas Clinic Inspire.", body)
 
 
+def sync_index_drawer():
+    p = os.path.join(ROOT, "index.html")
+    html = open(p, encoding="utf-8").read()
+    html = re.sub(r'<nav class="drawer" id="drawer".*?</nav>', lambda m: drawer_html(), html, count=1, flags=re.S)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(html)
+
+
 if __name__ == "__main__":
+    sync_index_drawer()
     media()
     results()
     about()

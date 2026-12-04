@@ -234,16 +234,17 @@
   };
 
   var CREDS = {
-    en: ['Visiting Professor, The Catholic University of Korea College of Medicine · Medical Specialist',
+    en: ['CEO, Panacell Biotech', 'President, Cell Society',
+         'Visiting Professor, The Catholic University of Korea College of Medicine · Medical Specialist',
          'Academic Director, Korean aesthetic surgery society (대한미용외과학회)',
          'IBCS-certified in Cosmetic Surgery (Europe)',
          'Member, American Society of Lipo-Suction Surgery · American Society of Hair Restoration Surgery · American cosmetic surgery society',
          'Member, European aesthetic medicine society · Balkan aesthetic surgery society',
          'Breast surgery & reconstruction training in the U.S. and Japan; aesthetic surgery training in Australia, the Philippines, Germany and Bulgaria'],
-    ko: ['가톨릭의대 외래교수, 전문의', '대한미용외과학회 학술이사', '유럽 IBCS 미용외과 전문의',
+    ko: ['파나셀바이오텍 대표이사', '세포학회 회장', '가톨릭의대 외래교수, 전문의', '대한미용외과학회 학술이사', '유럽 IBCS 미용외과 전문의',
          '미국미용외과학회 · 미국지방흡입학회 · 미국모발이식학회 정회원', '유럽미용의학학회 · 발칸미용외과학회 정회원',
          '미국 노스미시간·인디애나 주립대학, 일본 요코하마 유방성형·재건 연수 / 호주·필리핀·독일·불가리아 미용성형 연수'],
-    zh: ['天主教大学医学院 客座教授、专科医生', '大韩美容外科学会 学术理事', '欧洲IBCS美容外科专科医生',
+    zh: ['Panacell Biotech 代表理事', '细胞学会 会长', '天主教大学医学院 客座教授、专科医生', '大韩美容外科学会 学术理事', '欧洲IBCS美容外科专科医生',
          '美国美容外科学会 · 美国吸脂学会 · 美国植发学会 正式会员', '欧洲美容医学学会 · 巴尔干美容外科学会 正式会员',
          '于美国、日本进修乳房整形与重建；于澳大利亚、菲律宾、德国、保加利亚进修美容整形']
   };
@@ -377,6 +378,37 @@
     burger.setAttribute('aria-expanded', open);
   }
   burger.addEventListener('click', function () { setDrawer(!drawer.classList.contains('open')); });
+
+  /* drawer search: matches EN / KR / 中文 menu names and procedure names */
+  var dSearch = document.getElementById('drawerSearch');
+  if (dSearch) {
+    var dEmpty = drawer.querySelector('.drawer-empty');
+    var norm = function (x) { return (x || '').toLowerCase().replace(/\s+/g, ''); };
+    var hit = function (a, q) { return norm(a.textContent + ' ' + (a.getAttribute('data-s') || '')).indexOf(q) > -1; };
+    var filterDrawer = function () {
+      var q = norm(dSearch.value), any = false;
+      drawer.querySelectorAll('.drawer-list > a').forEach(function (a) {
+        var ok = !q || hit(a, q); a.hidden = !ok; any = any || ok;
+      });
+      drawer.querySelectorAll('.drawer-group').forEach(function (g) {
+        var head = g.firstElementChild, headOk = !q || hit(head, q), subOk = false;
+        g.querySelectorAll('.drawer-sub a').forEach(function (a) {
+          var ok = headOk || hit(a, q); a.hidden = !ok; subOk = subOk || ok;
+        });
+        g.hidden = !(headOk || subOk); any = any || headOk || subOk;
+      });
+      if (dEmpty) dEmpty.hidden = any;
+    };
+    dSearch.addEventListener('input', filterDrawer);
+    dSearch.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var q = norm(dSearch.value), links = drawer.querySelectorAll('.drawer-sub a, .drawer-list > a, .drawer-group > a'), find = Array.prototype.find;
+      var first = find.call(links, function (a) { return a.offsetParent !== null && (!q || hit(a, q)); }) ||
+                  find.call(links, function (a) { return a.offsetParent !== null; });
+      if (first) { e.preventDefault(); first.click(); }
+    });
+    burger.addEventListener('click', function () { if (!drawer.classList.contains('open')) { dSearch.value = ''; filterDrawer(); } });
+  }
   drawer.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setDrawer(false); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setDrawer(false); closeLightbox(); } });
   window.addEventListener('resize', function () { if (window.innerWidth > 1180 && drawer.classList.contains('open')) setDrawer(false); });
