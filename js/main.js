@@ -339,6 +339,11 @@
     }
     document.getElementById('langLabel').textContent = LANG_LABEL[lang];
     document.querySelectorAll('[data-lang]').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
+    /* 세포(Panacell) links open the Panacell site in the same language */
+    document.querySelectorAll('a[href*="panacell-website.pages.dev"]').forEach(function (a) {
+      var u = a.getAttribute('href').split('?')[0];
+      a.setAttribute('href', u + '?lang=' + lang);
+    });
     renderProcedures(); renderCreds(); renderInterestOptions(); renderHours();
     try { sessionStorage.setItem('midas-lang', lang); } catch (e) {}
   }
